@@ -1,0 +1,51 @@
+---
+# compose.yml
+networks:
+  left_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.1.0/24
+
+  right_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.2.0/24
+
+services:
+  client:
+    image: nicolaka/netshoot
+    hostname: client
+    networks:
+      left_net:
+        ipv4_address: 172.16.1.10
+    cap_add: [NET_ADMIN]
+    command: sleep infinity
+    working_dir: /workspace
+    volumes: [./workspace/:/workspace]
+
+  router:
+    image: nicolaka/netshoot
+    hostname: router
+    networks:
+      left_net:
+        ipv4_address: 172.16.1.1
+      right_net:
+        ipv4_address: 172.16.2.1
+    cap_add: [NET_ADMIN, NET_RAW]
+    sysctls: [net.ipv4.ip_forward=1]
+    command: sleep infinity
+    working_dir: /workspace
+    volumes: [./workspace/:/workspace]
+
+  server:
+    image: nicolaka/netshoot
+    hostname: server
+    networks:
+      right_net:
+        ipv4_address: 172.16.2.10
+    cap_add: [NET_ADMIN]
+    command: sleep infinity
+    working_dir: /workspace
+    volumes: [./workspace/:/workspace]
